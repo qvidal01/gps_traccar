@@ -8,7 +8,7 @@ health: unknown
 deploy: GitHub Pages via MkDocs in .github/workflows/docs.yml; no Traccar host in-repo
 next: publish the root topic pages in the MkDocs nav (docs/api.md is still a stub)
 owner: personal
-verdict: archive
+verdict: keep
 ---
 
 # gps_traccar — Runbook
@@ -58,7 +58,7 @@ Traccar: follow `OPERATIONS_RUNBOOK.md`. It maps API 5xx, device connect failure
 
 `git log --oneline -30` ends at `a4a3d04` (2026-09-02), `docs(legal): relicense to Apache-2.0 with Traccar attribution`. That is 90 days before 2026-12-01, so this repo is paused. The prior commits are `2cf7b7a` (2026-08-22, proprietary AIQSO licence, TASK-1414; superseded by the relicense) and `87a02bc` (2026-07-16, fleet runbook). The MkDocs site, getting-started page, API stub, and Pages workflow landed on 2026-01-28. `docs/api.md` still says "Add API documentation here." The nav is only Home, Getting Started, and that stub; the long-form pages stay at the repo root. `IMPLEMENTATION_NOTES.md` still lists follow-ups, while `CHANGELOG.md` records several of them as already written, so that list may be stale. No Odoo project is named.
 
-Verdict reason: paused documentation with no in-repo server; no sibling folder under ~/projects is named for Traccar or GPS, and the ops notes are unique enough to keep.
+Verdict reason: Q decided keep on 2026-12-01 (overruled the automated archive suggestion, which was based only on git recency).
 
 ## Links
 
