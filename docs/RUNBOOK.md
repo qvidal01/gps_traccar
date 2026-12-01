@@ -3,68 +3,68 @@ runbook: true
 repo: gps_traccar
 status: paused
 type: docs
-updated: 2026-07-16
+updated: 2026-12-01
 health: unknown
-deploy: GitHub Pages via MkDocs workflow in .github/workflows/docs.yml
-next: add API documentation
+deploy: GitHub Pages via MkDocs in .github/workflows/docs.yml; no Traccar host in-repo
+next: publish the root topic pages in the MkDocs nav (docs/api.md is still a stub)
+owner: personal
+verdict: archive
 ---
 
 # gps_traccar — Runbook
 
 ## Purpose
 
-`gps_traccar` is a documentation repository for operating and understanding the Traccar GPS tracking platform. The README describes it as a curated, production-focused set of notes covering architecture, installation, configuration, databases, scaling, troubleshooting, security, supported devices, protocols, and operational responses.
+Notes for running the Traccar GPS tracking platform: architecture, install, configuration, databases, scaling, devices, protocols, and troubleshooting. Most root pages are upstream Traccar documentation (Apache-2.0, Anton Tananaev and contributors). `README.md`, `architecture.md`, `INSTALL.md`, `OPERATIONS_RUNBOOK.md`, and the MkDocs site are Quinn Vidal's additions under the same licence (`NOTICE`). There is no application source here. It is an unofficial companion and is not affiliated with Traccar.
 
 ## Stack
 
-- Documentation site: MkDocs with the Material theme.
-- Published docs source: `docs/`.
-- Site config: `mkdocs.yml`.
-- CI/deploy: GitHub Actions workflow at `.github/workflows/docs.yml`.
-- Documented Traccar stack: Java server using Netty, Jetty, Liquibase, JDBC drivers, a React + Material UI web app, SQL databases, and GPS device protocol ports.
+- This repo: Markdown and MkDocs Material (`mkdocs.yml`). CI is `.github/workflows/docs.yml` (Python 3.11, `pip install mkdocs-material`).
+- Documented server (upstream, not built here): Java (Netty, Jetty, Liquibase, JDBC), React + Material UI web app, SQL database. H2 is test-only; production notes use MySQL or PostgreSQL/TimescaleDB via `conf/traccar.xml`. Default UI/API port is 8082. Device ports are in `protocollist.md`.
 
 ## Where it runs
 
-The MkDocs config sets `site_url` to `https://qvidal01.github.io/gps_traccar/` and `repo_url` to `https://github.com/qvidal01/gps_traccar`.
-
-Runtime hosts for any Traccar server covered by these notes are unknown from this repo. The README says Traccar can be deployed on-prem or in the cloud, but does not identify a live server for this repository.
+Configured docs URL: `https://qvidal01.github.io/gps_traccar/`. Git remote: `https://github.com/qvidal01/gps_traccar`. No `CLAUDE.md`. No live Traccar hostname or client environment is named. README says Traccar can run on-prem or in the cloud. Install notes cover Docker, a Linux `.run` package (files under `/opt/traccar`), and an Ubuntu example in `install-digitalocean.md`.
 
 ## Run / deploy
 
-Install the docs build dependency used by CI:
+Docs site (what CI runs). Pages publish only when `docs/**`, `mkdocs.yml`, or the workflow file changes on `main` or `master`, or via `workflow_dispatch`. Root `*.md` edits do not trigger it.
 
 ```bash
 pip install mkdocs-material
-```
-
-Build the documentation site:
-
-```bash
+mkdocs serve
 mkdocs build
 ```
 
-Run the docs locally:
+The workflow uploads `site/` and deploys with `actions/deploy-pages@v4` to the `github-pages` environment. Whether Pages is actually published is unknown.
+
+Traccar itself is not started by this repo. Docker quick start from the README (`docker.md` adds volumes and a production database):
 
 ```bash
-mkdocs serve
+docker run --name traccar --restart unless-stopped -p 80:8082 -p 5000-5300:5000-5300 -p 5000-5300:5000-5300/udp traccar/traccar:latest
 ```
 
-The workflow deploys GitHub Pages on pushes to `main` or `master` when `docs/**`, `mkdocs.yml`, or `.github/workflows/docs.yml` changes. It can also be run with `workflow_dispatch`.
+Linux installer (`linux.md`): `sudo ./traccar.run`, then `sudo systemctl start traccar`. UI: `http://<server-ip>:8082` (`quickstart.md`).
 
 ## Health & recovery
 
-Health is unknown. The workflow builds with `mkdocs build` and uploads the generated `site/` artifact before deploying to GitHub Pages. If deployment fails, check `.github/workflows/docs.yml`, rerun `mkdocs build`, and review the GitHub Actions run for the Documentation workflow.
+Health of GitHub Pages and of any Traccar process is unknown from this repo.
 
-For Traccar operations, the README points to `OPERATIONS_RUNBOOK.md`, `optimization.md`, `servertroubleshooting.md`, and the legacy `severtroubleshooting.md` alias.
+Docs: rerun the Documentation workflow, or `mkdocs build` locally. A broken root page will not fail that workflow, because those paths are excluded.
+
+Traccar: follow `OPERATIONS_RUNBOOK.md`. It maps API 5xx, device connect failures, decode errors, CPU/memory pressure, notification failures, and database growth to `secureconnection.md`, `servertroubleshooting.md` (legacy `severtroubleshooting.md`), `optimization.md` (legacy `optimzation.md`), `horizontalscaling.md`, and `notification.md`. Staging check recorded there: `curl -f http://localhost:8082/api/server` (expect HTTP 200 and JSON). Log path it cites: `/opt/traccar/logs`.
 
 ## Current status
 
-The most recent commits are documentation-focused: adding a docs deployment workflow, API reference placeholder, getting started guide, documentation homepage, MkDocs configuration, and the initial GPS Traccar documentation commit. The latest commit shown by `git log --oneline -30` is `4af0f55 ci: Add docs deployment workflow`; its commit date is 2026-01-28, so by the requested recency rule this repository is paused as of 2026-07-16. `docs/api.md` still says to add API documentation.
+`git log --oneline -30` ends at `a4a3d04` (2026-09-02), `docs(legal): relicense to Apache-2.0 with Traccar attribution`. That is 90 days before 2026-12-01, so this repo is paused. The prior commits are `2cf7b7a` (2026-08-22, proprietary AIQSO licence, TASK-1414; superseded by the relicense) and `87a02bc` (2026-07-16, fleet runbook). The MkDocs site, getting-started page, API stub, and Pages workflow landed on 2026-01-28. `docs/api.md` still says "Add API documentation here." The nav is only Home, Getting Started, and that stub; the long-form pages stay at the repo root. `IMPLEMENTATION_NOTES.md` still lists follow-ups, while `CHANGELOG.md` records several of them as already written, so that list may be stale. No Odoo project is named.
+
+Verdict reason: paused documentation with no in-repo server; no sibling folder under ~/projects is named for Traccar or GPS, and the ops notes are unique enough to keep.
 
 ## Links
 
-- Docs site: `https://qvidal01.github.io/gps_traccar/`
-- Repository: `https://github.com/qvidal01/gps_traccar`
-- Docs index: `docs/index.md`
-- Getting started: `docs/getting-started.md`
-- API reference: `docs/api.md`
+- Repository: https://github.com/qvidal01/gps_traccar
+- Configured docs site: https://qvidal01.github.io/gps_traccar/
+- Upstream docs: https://www.traccar.org/documentation/
+- Upstream server: https://github.com/traccar/traccar
+- `OPERATIONS_RUNBOOK.md`, `INSTALL.md`, `docker.md`, `architecture.md`, `NOTICE`, `docs/api.md`, `traccarapi.md`
+- No Odoo project is named in CLAUDE.md or docs.
